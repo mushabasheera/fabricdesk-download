@@ -5,7 +5,7 @@ your laptop. Built by Mushab Hamid.
 
 **[Download the latest version](https://github.com/mushabasheera/fabricdesk-download/releases/latest)**. See [Download & install](#download--install).
 
-Current version: **v0.5.1** (1 Nov 2026).
+Current version: **v0.5.2** (12 Dec 2026).
 
 ---
 
@@ -15,18 +15,19 @@ Tested on a real fabric (ACI 6.1, two sites) · ⚠️ partly tested · ⏳ not 
 
 | Menu | What it does | Result on Fabric |
 |---|---|---|
-| **Endpoint Locator** | Find an IP / MAC, or pull all endpoints (filter by tenant / VRF / EPG) -> leaf / port, VLAN, tenant, VRF, BD, EPG, ESG, last change | ✅ (endpoint lookup, also used by Contract Check and Request Triage) |
+| **Endpoint Locator** | Find an IP / MAC, or pull all endpoints (filter by one or more tenants / VRFs, EPG name) -> leaf / port, VLAN, tenant, VRF, BD, EPG, ESG, last change | ✅ (endpoint lookup, also used by Contract Check and Request Triage) |
 | **Contract Check** | Is `src -> dst:port` permitted by ACI policy? Checks direct contracts, contract interfaces, vzAny, preferred group, unenforced VRF, contracts in tenant common, cross-VRF scope, stretched / shadow objects, ext-EPG (longest prefix, flags the 0.0.0.0/0 catch-all), firewall boundary. Multi-site: checked in **both sites** (`PARTIAL` when only one site permits). Shows who is the *consumer* and the *provider*. Leave the port empty to see which ports the contract opens. Manual input or import a request form (CSV / XLSX). One line per request; click it to see the consumer, provider and filter entries of each contract | ✅ |
-| **Request Triage** (new) | Upload a connectivity request form (Excel / CSV) or paste requests from chat. The app finds the columns itself (multi-row headers, merged cells, "same as above" blank cells, IP ranges, hostnames, TCP/UDP, mixed port lists), checks every row against the fabric and sorts it into **New contract / Add ports / Partial / Firewall / Not in fabric / Manual / Open**. Flags rows the form marks as done that are not open yet, and lists the **changes needed** per consumer / provider. Column mappings can be saved per customer | ✅ (~800-row form, two sites, about 10 s) |
-| **Ping** | Multi-threaded from the laptop (IP / CIDR / range / file input, live results, Stop button, log) or from a leaf (`iping -V tenant:vrf` over SSH) | ⚠️ laptop mode (needs no fabric API); leaf mode ⏳ |
-| **Continuous Ping** (new) | Pings every target round after round until you press Stop (or after a time limit), with N workers. Per IP: UP / DOWN, last and average RTT, loss, last reply, status since, number of changes, total downtime, plus a timestamped list of when each IP went down or came back. Targets typed in, from a file, or collected from the endpoints learned by the APIC (tenant / VRF / EPG filter); the collected list and the results export to CSV / Excel | ⚠️ pings from the laptop (needs no fabric API); Collect from APIC ⏳ |
+| **Request Triage** | Upload a connectivity request form (Excel / CSV) or paste requests from chat. The app finds the columns itself (multi-row headers, merged cells, "same as above" blank cells, IP ranges, hostnames, TCP/UDP, mixed port lists), checks every row against the fabric and sorts it into **New contract / Add ports / Partial / Firewall / Not in fabric / Manual / Open**. Flags rows the form marks as done that are not open yet, and lists the **changes needed** per consumer / provider. Column mappings can be saved per customer | ✅ (~800-row form, two sites, about 10 s) |
+| **Ping** | Multi-threaded from the laptop (Windows ICMP API, the same as `ping.exe`, so the round-trip time stays accurate while the app is busy; IP / CIDR / range / file input, live results, Stop button, log) or from a leaf (`iping -V tenant:vrf` over SSH) | ⚠️ laptop mode (needs no fabric API); leaf mode ⏳ |
+| **Continuous Ping** | Pings every target round after round until you press Stop (or after a time limit), with N workers. Per IP: UP / DOWN, last and average RTT, loss, last reply, status since, number of changes, total downtime, plus a timestamped list of when each IP went down or came back (the screen shows the latest 200, the export holds the latest 5000). Light on the laptop, also with hundreds of IPs for hours. Targets typed in, from a file, or collected from the endpoints learned by the APIC (filter by one or more tenants / VRFs, EPG name); the collected list and the results export to CSV / Excel | ⚠️ pings from the laptop (needs no fabric API); Collect from APIC ⏳ |
 | **Traceroute** | From the laptop (`tracert`) or from a leaf (`itraceroute -V tenant:vrf`) | ⚠️ laptop mode (needs no fabric API); leaf mode ⏳ |
 | **API Runner** | **Templates** (an ordered list of API calls, e.g. "Configure Contract") -> **Library** (create API calls / import from Postman, assign to a template) -> **Environments** (Postman-style variables, several sets, Postman environment import). Run a template or selected API calls: choose environment + site, delay, CSV / XLSX test data (1 row = 1 iteration), **Preview iterations** before running, on error: stop / skip iteration / continue, result + error message **per iteration**. Login and tokens are handled by the app (no credentials needed in environments). Templates can be edited in place: name and description, add API calls from the Library, create or edit an API call directly from the template | ⚠️ against NDO; APIC writes ⏳ |
 | **Change Diff** | Snapshot the config (tenant / `uni/infra`) before and after a change, then compare (added / removed / modified, alert when objects were deleted) | ⏳ |
-| **Policy Hygiene** (new) | Leftover and broken policy per site: broken contract references, contracts that permit nothing, half-used or unused contracts, unused filters, ESGs without selectors, EPGs without a bridge domain, empty BDs, unused VRFs. Severity + suggested action, Excel export | ✅ (findings checked by hand) |
+| **Policy Hygiene** | Leftover and broken policy per site: broken contract references, contracts that permit nothing, half-used or unused contracts, unused filters, ESGs without selectors, EPGs without a bridge domain, empty BDs, unused VRFs. Severity + suggested action, Excel export | ✅ (findings checked by hand) |
 | **Fault & Health** | Faults since a given time (by severity / keyword) + fabric, node and tenant health | ⏳ |
-| **Leaf Health** | Per leaf: health score, CPU, memory, faults on that leaf, TCAM / capacity, port list, one line per port (status, speed, EPG / VLAN summary, SFP, CRC, errors, LLDP / CDP neighbor). **Click a port** -> details: reason the port is down, EPGs and VLANs on the port (encap and internal VLAN, trunk / access, through a port-channel / vPC, deployed or only configured), error counters, transceiver (PID / serial), optical Rx / Tx / temperature with warn / alarm thresholds (copper / UTP: *Not available*), LLDP / CDP | ✅ (CDP ⏳) |
-| **Resource Check** | Free VLANs per pool / per IPG (AAEP -> domain -> pool), free ports per leaf, TCAM / capacity per leaf (Policy CAM, L2 / L3 endpoints, LPM, VLAN) + zoning rule count | ⚠️ TCAM / capacity only |
+| **Leaf & Spine Health** (spines new) | Per leaf or spine (spines are marked "(spine)"; EPG / VLAN and TCAM are leaf data, so they stay empty on a spine): health score, CPU, memory, faults on that leaf, TCAM / capacity, port list, one line per port (status, speed, EPG / VLAN summary, SFP, CRC, errors, LLDP / CDP neighbor). **Click a port** -> details: reason the port is down, EPGs and VLANs on the port (encap and internal VLAN, trunk / access, through a port-channel / vPC, deployed or only configured), error counters, transceiver (PID / serial), optical Rx / Tx / temperature with warn / alarm thresholds (copper / UTP: *Not available*), LLDP / CDP | ✅ (CDP ⏳) |
+| **Resource Check** | Free VLANs per pool / per IPG (AAEP -> domain -> pool), free ports per leaf or spine, TCAM / capacity per leaf or spine (Policy CAM, L2 / L3 endpoints, LPM, VLAN) + zoning rule count (leaves) | ⚠️ TCAM / capacity of leaves only; spines ⏳ |
+| **Offline customer** (new) | For a fabric you cannot reach from the laptop: **Settings > Add offline customer**, then import one APIC configuration export (`.tar.gz`, JSON format) per site. No IP or credentials needed, and nothing is sent to the network. Policy Hygiene, Change Diff (any two backups of a site) and free VLANs in Resource Check work from the newest backup, with a "Data as of" banner. Other menus are greyed out because they need live data. Passwords, keys, certificates and the archive itself are not stored | ⚠️ two real exports (results match the same fabric's live data) |
 | **Settings** | Customer wizard (APIC sites, NDO / ND cluster, SSH to leaf, Test Connection, firewall boundary, request-form column mapping), Export / Import per customer (pick which credentials, API Runner library and form templates go into the file, and what to take on import), Audit Log, Check for updates, **Add demo customer** (a sample fabric to try every menu without an APIC) | ✅ APIC and NDO login (3-node ND cluster) |
 
 - Every result table can be exported to **CSV** and **Excel**.
@@ -47,16 +48,16 @@ Tested on a real fabric (ACI 6.1, two sites) · ⚠️ partly tested · ⏳ not 
 ## Status & limitations
 
 **Tested on a real fabric** (ACI 6.1, two sites): Endpoint Locator, Contract Check, Request Triage, Policy Hygiene,
-Leaf Health, TCAM / capacity in Resource Check, API Runner against NDO, APIC and NDO login (3-node ND cluster),
+Leaf Health (leaves), TCAM / capacity in Resource Check, API Runner against NDO, APIC and NDO login (3-node ND cluster),
 background checks and the Stop button.
 
 **Not tested on a real fabric yet**: Change Diff, Fault & Health, free VLANs / free ports in Resource Check, API
-Runner writes to the APIC, Ping / Traceroute from a leaf, Collect from APIC in Continuous Ping, CDP neighbors in
-Leaf Health, and the alert when the APIC / Nexus Dashboard connection drops.
+Runner writes to the APIC, Ping / Traceroute from a leaf, Collect from APIC in Continuous Ping, CDP neighbors and spines in
+Leaf & Spine Health, an offline customer whose fabric cannot be reached, and the alert when the APIC / Nexus Dashboard connection drops.
 
 | Area | Missing / needs verification on a real fabric |
 |---|---|
-| Leaf Health | Tested on ACI 6.1 leaves only; CDP and optical thresholds may differ on other versions |
+| Leaf & Spine Health | Tested on ACI 6.1 leaves only (spines not yet); CDP and optical thresholds may differ on other versions |
 | Request Triage | Subnets and placeholders like `10.1.1.x` are not checked per host (Manual); IPs that only match a very broad external subnet are flagged "Low confidence"; firewall results rely on the boundary rules in the customer profile |
 | Policy Hygiene | Findings are suggestions: check before deleting; clean up NDO-managed objects in NDO |
 | Settings | Test Connection NDO / ND: reading the ND / NDO version is not verified yet |
@@ -64,6 +65,7 @@ Leaf Health, and the alert when the APIC / Nexus Dashboard connection drops.
 | Contract Check | Routing / L3Out is not checked (ALLOWED does not guarantee traffic flows), service graph / PBR, intersite vzAny per version |
 | Ping / Traceroute | Leaf mode (SSH iping / itraceroute) not tested on a real leaf yet; no ND Connectivity Analysis yet |
 | Continuous Ping | Pings from the laptop only (management / VPN path). A round waits for its slowest IPs, so many DOWN IPs make each round longer: raise Workers for large lists. Hosts that block ICMP always show DOWN |
+| Offline customer | Contract Check and Request Triage are not available yet (a backup has no learned endpoints). XML exports are refused. Imported backups are not part of Export / Import |
 | Fault & Health | No Nexus Dashboard anomalies yet |
 | Resource Check | Access-policy interface selectors; TCAM numbers not yet compared side by side with the Capacity Dashboard GUI |
 | Change Diff | No NDO template diff yet |
