@@ -5,7 +5,11 @@ your laptop. Built by Mushab Hamid.
 
 **[Download the latest version](https://github.com/mushabasheera/fabricdesk-download/releases/latest)**. See [Download & install](#download--install).
 
-Current version: **v0.5.2** (12 Dec 2026).
+Current version: **v0.6.0** (17 Dec 2026).
+
+**New in v0.6.0: a new, faster interface.** The app is now a native desktop window (Qt) instead of a web page inside
+WebView2: lower memory use, light / dark mode, a left menu you can collapse, and the same menus and checks as before.
+Your customers, credentials, API Runner library and form templates are kept.
 
 ---
 
@@ -36,10 +40,11 @@ Tested on a real fabric (ACI 6.1, two sites) · ⚠️ partly tested · ⏳ not 
   snapshot automatically (roll back via Admin > Config Rollbacks).
 - Several customers; pick the customer in the header. Each customer is set up once through the wizard.
 - **Runs in the background**: while a check runs, its Run button becomes a **Stop** button. You can switch menus
-  while a check is running: the left menu shows a spinner, you get a notification when it is done, and every page
+  while a check is running: the left menu shows a status dot, you get a notification when it is done, and every page
   keeps its inputs and last result until you close the app.
 - **Lost connection**: if the APIC / Nexus Dashboard cannot be reached (after one automatic retry), the check stops
   and a red alert tells you which controller and why, instead of running on and timing out.
+- **Light / dark mode** (button at the top right) and a left menu you can collapse to icons only.
 - **Update notification**: when a new version is released, a banner appears inside the app with the release notes
   and a Download button.
 
@@ -54,6 +59,9 @@ background checks and the Stop button.
 **Not tested on a real fabric yet**: Change Diff, Fault & Health, free VLANs / free ports in Resource Check, API
 Runner writes to the APIC, Ping / Traceroute from a leaf, Collect from APIC in Continuous Ping, CDP neighbors and spines in
 Leaf & Spine Health, an offline customer whose fabric cannot be reached, and the alert when the APIC / Nexus Dashboard connection drops.
+
+**New interface (v0.6.0)**: every menu uses the same checks as v0.5.2, but the new window itself has only been tested
+with the demo customer so far. Please report anything that looks or behaves differently from v0.5.2.
 
 | Area | Missing / needs verification on a real fabric |
 |---|---|
@@ -70,7 +78,7 @@ Leaf & Spine Health, an offline customer whose fabric cannot be reached, and the
 | Resource Check | Access-policy interface selectors; TCAM numbers not yet compared side by side with the Capacity Dashboard GUI |
 | Change Diff | No NDO template diff yet |
 | API Runner | No automatic NDO backup before writes (take a manual backup first); Postman scripts (pre-request / test) are not executed |
-| General | Windows 10 / 11 only. The exe is signed with a self-signed certificate, so Windows may still show a warning |
+| General | Windows 10 / 11 only (a Linux version is planned). The exe is signed with a self-signed certificate, so Windows may still show a warning |
 
 Found a bug or a number that differs from the APIC GUI? Let Mushab Hamid know. Error messages in the app can be
 selected and copied.
@@ -80,7 +88,7 @@ selected and copied.
 ## Download & install
 
 **[Open the download page](https://github.com/mushabasheera/fabricdesk-download/releases/latest)** and download
-`FabricDesk.exe` (~35 MB) under **Assets**. No installation needed: just run the exe.
+`FabricDesk.exe` (~42 MB) under **Assets**. No installation needed: just run the exe.
 
 ### Notes
 
@@ -90,14 +98,13 @@ harmful.
 
 ## Getting started
 
-1. Double-click `FabricDesk.exe`. The window appears in about 3 seconds. Requires the Microsoft Edge WebView2
-   Runtime (already part of Windows 10 / 11).
+1. Double-click `FabricDesk.exe`. The window appears in about 3 seconds. Nothing else needs to be installed.
 2. **Settings > Add customer** > enter the APIC IPs per site (several cluster IPs allowed, comma-separated) +
    username / password > **Test Connection**.
 3. Pick a menu on the left.
 
 All data stays on your own laptop (`%APPDATA%\FabricDesk`). Passwords are stored encrypted (Windows DPAPI) and are
-only sent to the APIC / Nexus Dashboard you entered yourself. Error log: `%APPDATA%\FabricDesk\logs\fabricdesk.log`.
+only sent to the APIC / Nexus Dashboard you entered yourself. Error log: `%APPDATA%\FabricDesk\logs\fabricdesk-qt.log`.
 
 Sharing customers between engineers: **Settings > Export / Import** (`.fdbak` file, protected by a passphrase).
 Per customer you choose which credentials go into the file (for example APIC DC1 only, or none) and whether the
